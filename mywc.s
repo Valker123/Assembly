@@ -34,7 +34,7 @@ iChar:
 .global main
 /*--------------------------------------------------------------------*/
 
-//Read characters from EOF and write the line, word, and
+//Read characters until EOF and write the line, word, and
 //character counts to stdout.
 
 main: 
@@ -59,6 +59,7 @@ COUNTLOOP:
     str x2, [x1] //stores x2 back into lCharCount
 
     // !isspace(iChar)
+    adr x1, iChar
     ldr w0, [x1] // reload iChar into w0
     bl isspace
     cmp w0, #0
