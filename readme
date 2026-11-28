@@ -3,12 +3,12 @@ Assignment 5 readme File
 ------------------------------------------------------------------------
 Student 1: What is your name?
 
-
+Vincent Liu
 
 ------------------------------------------------------------------------
 Student 2: What is your name?
 
-
+Rashmiya Hasan
 
 ------------------------------------------------------------------------
 Student 1: What authorized sources of information did you use to
@@ -40,7 +40,7 @@ nature of the interaction, may additionally require the interaction
 being reported to the Committee on Discipline. Write "None" if you used
 no unauthorized sources of information.
 
-
+None
 
 ------------------------------------------------------------------------
 Student 2: What unauthorized sources of information did you use to
@@ -54,7 +54,7 @@ nature of the interaction, may additionally require the interaction
 being reported to the Committee on Discipline. Write "None" if you used
 no unauthorized sources of information.
 
-
+None
 
 ------------------------------------------------------------------------
 Student 1: In fulfillment of the requirement from section 2.4.3 of the
@@ -64,7 +64,7 @@ guide, enter your name in the space below the following affirmation:
 This paper represents my own work in accordance with University
 regulations.
 
-
+/s/ Vincent Liu
 
 ------------------------------------------------------------------------
 Student 2: In fulfillment of the requirement from section 2.4.3 of the
@@ -74,7 +74,7 @@ guide, enter your name in the space below the following affirmation:
 This paper represents my own work in accordance with University
 regulations.
 
-
+/s/ Rashmiya Hasan
 
 ------------------------------------------------------------------------
 In fulfillment of the requirement from section 2.4.6 of the Academic
@@ -82,7 +82,7 @@ Regulations in Princeton's Rights, Rules, Responsibilities guide,
 and the COS 217 Generative AI policy, disclose and describe how you
 used AI in completing this assignment:
 
-
+We did not use AI.
 
 ------------------------------------------------------------------------
 Student 1: What is your assessment of the assignment? Was it helpful?
@@ -106,7 +106,71 @@ particular, what bugs are in your submission?
 ------------------------------------------------------------------------
 What is your mywc program test plan?
 
+Boundary tests:
 
+mywcEmpty.txt: This file doesn't contain any characters. It tests
+reaching EOF immediatley, which means that the loop body is skipped and
+that all three counts should be equal to 0.
+
+mywcOneSpace.txt: This file only contains one space. This tests for a
+whitespace with nothing before or after it. This test ensures that only
+the character count increases, while the others stay at 0.
+
+mywcOneNewLine.txt: This file only contains one newline. This tests for 
+a new line. This test ensures that only the character and line counts
+increase to 1, while the word count remains 0.
+
+mywcOneLetter.txt: This file only contains one letter with nothing
+before or after it. This tests the smallest possible word and ensures
+that only a word and a character is counted. 
+
+mywcSpaceNewLine.txt: This file contains a space followed by a new line.
+This tests ensures that no words are counted while one new line and
+two characters are counted.
+
+mywcSpaceWord.txt: This file contains a space followed by a word. This
+tests a leading whitespace and sures that one word is counted. 
+
+Statement tests:
+
+mywcEmpty.txt: This file contains no character so it causes the lines
+30, 52, 55, and 56 to execute.
+
+mywcOneSpace.txt: This file contains one space and no newline, so it
+cases the lines 30, 32, 34, 36, 48, 52, 55, and 56 to execute. 
+
+mywcOneNewLine.txt: This file contains one newline, so it causes the 
+lines 30, 32, 34, 36, 48, 49, 52, 55, and 56 to execute.
+
+mywcOneLetter.txt: This file contains one letter with no trailing
+whitespace, so it causes lines 30, 32, 34, 44, 45, 48, 52, 53, 55, and
+56 to execute. 
+
+mywcSpaceNewLine.txt: This file contains a space followed by a new line,
+so it causes lines 30, 32, 34, 36, 48, 49, 52, 55, and 56 to execute.
+
+mywcSpaceWord.txt: This file contains a space followed by a word, so it
+causes lines 30, 32, 34, 36, 44, 45, 48, 52, 53, 55, and 56 to execute.
+
+mywcMixed.txt: This file contains a mix of letters and words that are
+separated by consecutive spaces with no trailing whitespae or newline, 
+so it causes lines 30, 32, 34, 36, 38, 39, 44, 45, 48, 52, 53, 55, 
+and 56 to execute. 
+
+Stress tests: 
+
+mywcLongWord.txt: This file contains 49,999 letters without whitespace.
+It stresses repeated characters, while still remaining in the first
+word.
+
+mywcManyWords.txt: This file contains the word "a" repeated 24,658
+times, which totals 49,999 characters. It stresses the transitions into
+and out of words and the repeated increments of words.
+
+mywcManyLines.txt: This file contains 1,000 lines. Each line consists
+of 49 characters which are followed by a new line except for the 
+last line, which totals 49,000 characters. It stresses repeated line 
+counting and word counting for each line. 
 
 ------------------------------------------------------------------------
 What are the CPU times consumed by the programs from Parts 2a, 2b, 2d,
