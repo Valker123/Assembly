@@ -40,7 +40,6 @@
 .equ MAX_DIGITS, 32768
 
 //register names
-ulCarry .req x19
 ulSum .req x20
 lIndex .req x21
 lSumLength .req x22
@@ -60,7 +59,6 @@ BigInt_add:
  // Prolog
     sub sp, sp, BIGINTADD_STACK_BYTECOUNT
     str x30, [sp]
-    str ulCarry, [sp, SAVED_X19] //Save x19, use for ulCarry
     str ulSum, [sp, SAVED_X20] //Save x20, use for ulSum
     str lIndex, [sp, SAVED_X21] //Save x21, use for lIndex
     str lSumLength, [sp, SAVED_X22] //Save x21, use for lSumLength
@@ -104,46 +102,26 @@ END:
     bl memset
 
 INITIALIZE:
-//ulCarry = 0;
 //lIndex = 0;
-    mov ulCarry, xzr
-    mov lIndex, xzr
+    mov lIndex, #0
 
 //initial check for guarded loop
-// if (lIndex >= lSumLength) goto LOOPEND;
+// if (lIndex >= lSumLength) goto SETLENGTH;
+    mov x3, lSumLength //checks the number of slots remaining
     cmp lIndex, lSumLength
-    bge LOOPEND
+    bge SETLENGTH
+//initializing the C flag to 0
+    adds xzr, xzr, xzr
+
 ADDITIONLOOP:
-// ulSum = ulCarry;
-    mov ulSum, ulCarry
 
-// ulCarry = 0;
-    mov ulCarry, xzr
-
-// ulSum += oAddend1->aulDigits[lIndex];
+//loading values from the corresponding index of oAddend1 and oAddend2
     add x1, oAddend1, aulDigits
     ldr x1, [x1, lIndex, lsl 3]
-    add ulSum, ulSum, x1
 
-// if (ulSum >= oAddend1->aulDigits[lIndex]) goto SECONDBIGINT;
-    cmp ulSum, x1
-    bhs SECONDBIGINT
-
-// ulCarry = 1;
-    mov ulCarry, #1
-
-SECONDBIGINT:
-// ulSum += oAddend2->aulDigits[lIndex];
-    add x1, oAddend2, aulDigits
-    ldr x1, [x1, lIndex, lsl 3]
-    add ulSum, ulSum, x1
-
-// if (ulSum >= oAddend2->aulDigits[lIndex]) goto SUM;
-    cmp ulSum, x1
-    bhs SUM
-
-// ulCarry = 1;
-    mov ulCarry, #1
+    add x2, oAddend2, aulDigits
+    ldr x2, [x2, lIndex, lsl 3]
+    adcs ulSum, x1, x2
 
 SUM:
 // oSum->aulDigits[lIndex] = ulSum;
@@ -152,13 +130,12 @@ SUM:
 
 //lIndex++; goto ADDITIONLOOP;
     add lIndex, lIndex, #1
-    cmp lIndex, lSumLength
-    blt ADDITIONLOOP
+    sub x3, x3, #1 //one fewer slots remain
+    cbnz x3, ADDITIONLOOP //jump to addition loop if slots still remain
 
 LOOPEND:
-// if (ulCarry != 1) goto SETLENGTH;
-    cmp ulCarry, #1
-    bne SETLENGTH
+// if carry bit is not equal to 1 goto SETLENGTH;
+    bcc SETLENGTH
 
 //if (lSumLength != MAX_DIGITS) goto CARRYOUT;
     cmp lSumLength, MAX_DIGITS
@@ -167,7 +144,6 @@ LOOPEND:
 //return epilog FALSE;
     mov x0, FALSE
     ldr x30, [sp]
-    ldr ulCarry, [sp, SAVED_X19] //restore x19, use for ulCarry
     ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
     ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
     ldr lSumLength, [sp, SAVED_X22] //restore x22, use for lSumLength
@@ -193,7 +169,6 @@ SETLENGTH:
     //epilog
     mov x0, TRUE
     ldr x30, [sp]
-    ldr ulCarry, [sp, SAVED_X19] //restore x19, use for ulCarry
     ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
     ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
     ldr lSumLength, [sp, SAVED_X22] //restore x22, use for lSumLength
