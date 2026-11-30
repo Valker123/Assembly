@@ -24,6 +24,11 @@
 .equ lLength2, 24
 
 /*--------------------------------------------------------------------*/
+/* BigInt_larger:
+/* Return the larger of 1Length1 and 1Length2
+/* Parameters: 1Length1 (first length) & 1Length2 (second length)
+/* Returns the larger of the two lengths (in x0)
+/*--------------------------------------------------------------------*/
 
 BigInt_larger:
     // Prolog
@@ -87,7 +92,16 @@ END:
 .equ MAX_DIGITS, 32768
 
 .global BigInt_add
+
 /*--------------------------------------------------------------------*/
+/* BigInt_add
+/* Assign the sum of oAdden1 and oAdden2 to oSum. 
+/* Parameter: oAddend1 (first BigInt object), oAdden2 (second BigInt
+/* object), and oSum (BigInt object that holds result)
+/* Returns: True if the addition was completed successfully or False if
+/* overflow error occurs (meaning the results need more than MAX_DIGITS)
+/*--------------------------------------------------------------------*/
+
 BigInt_add:
  // Prolog
     sub sp, sp, BIGINTADD_STACK_BYTECOUNT
