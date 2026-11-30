@@ -69,6 +69,7 @@ END:
 //structured filed offsets
 .equ lLength, 0
 .equ aulDigits, 8
+.equ sizeOf_long, 8
 
 .equ BIGINTADD_STACK_BYTECOUNT, 64
 
@@ -123,7 +124,7 @@ BigInt_add:
     ldr x0, [sp, oSum]
     add x0, x0, aulDigits
     mov x1, #0
-    mov x3, #8
+    mov x3, sizeOf_long
     mov x4, MAX_DIGITS
     mul x2, x3, x4
     bl memset
