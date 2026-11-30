@@ -123,7 +123,7 @@ What is your mywc program test plan?
 Boundary tests:
 
 mywcEmpty.txt: This file doesn't contain any characters. It tests
-reaching EOF immediatley, which means that the loop body is skipped and
+reaching EOF immediately, which means that the loop body is skipped and
 that all three counts should be equal to 0.
 
 mywcOneSpace.txt: This file only contains one space. This tests for a
@@ -138,20 +138,20 @@ mywcOneLetter.txt: This file only contains one letter with nothing
 before or after it. This tests the smallest possible word and ensures
 that only a word and a character is counted. 
 
-mywcSpaceNewLine.txt: This file contains a space followed by a new line.
+mywcSpaceNewline.txt: This file contains a space followed by a new line.
 This tests ensures that no words are counted while one new line and
 two characters are counted.
 
 mywcSpaceWord.txt: This file contains a space followed by a word. This
-tests a leading whitespace and sures that one word is counted. 
+tests a leading whitespace and ensures that one word is counted. 
 
-Statement tests:
+Statement tests (All lines of code are executed):
 
 mywcEmpty.txt: This file contains no character so it causes the lines
 30, 52, 55, and 56 to execute.
 
 mywcOneSpace.txt: This file contains one space and no newline, so it
-cases the lines 30, 32, 34, 36, 48, 52, 55, and 56 to execute. 
+causes the lines 30, 32, 34, 36, 48, 52, 55, and 56 to execute. 
 
 mywcOneNewLine.txt: This file contains one newline, so it causes the 
 lines 30, 32, 34, 36, 48, 49, 52, 55, and 56 to execute.
@@ -160,16 +160,16 @@ mywcOneLetter.txt: This file contains one letter with no trailing
 whitespace, so it causes lines 30, 32, 34, 44, 45, 48, 52, 53, 55, and
 56 to execute. 
 
-mywcSpaceNewLine.txt: This file contains a space followed by a new line,
+mywcSpaceNewline.txt: This file contains a space followed by a new line,
 so it causes lines 30, 32, 34, 36, 48, 49, 52, 55, and 56 to execute.
 
 mywcSpaceWord.txt: This file contains a space followed by a word, so it
 causes lines 30, 32, 34, 36, 44, 45, 48, 52, 53, 55, and 56 to execute.
 
-mywcMixed.txt: This file contains a mix of letters and words that are
-separated by consecutive spaces with no trailing whitespae or newline, 
-so it causes lines 30, 32, 34, 36, 38, 39, 44, 45, 48, 52, 53, 55, 
-and 56 to execute. 
+mywcMixedLine.txt: This file contains a mix of letters and words that 
+are separated by consecutive spaces with no trailing whitespace or 
+newline, so it causes lines 30, 32, 34, 36, 38, 39, 44, 45, 48, 52, 53, 
+55, and 56 to execute. 
 
 Stress tests: 
 
@@ -183,7 +183,7 @@ and out of words and the repeated increments of words.
 
 mywcManyLines.txt: This file contains 1,000 lines. Each line consists
 of 49 characters which are followed by a new line except for the 
-last line, which totals 49,000 characters. It stresses repeated line 
+last line, which totals 49,999 characters. It stresses repeated line 
 counting and word counting for each line. 
 
 ------------------------------------------------------------------------
