@@ -23,15 +23,10 @@
 .equ lLength1, 16
 .equ lLength2, 24
 
-/*--------------------------------------------------------------------*/
-/* BigInt_larger:
-/* Return the larger of 1Length1 and 1Length2
-/* Parameters: 1Length1 (first length) & 1Length2 (second length)
-/* Returns the larger of the two lengths (in x0)
-/*--------------------------------------------------------------------*/
+/* Return the larger of lLength1 and lLength2 */
 
 BigInt_larger:
-    // Prolog
+// Prolog. Allocate the stack frame. Save return address and parameters.
     sub sp, sp, LARGER_STACK_BYTECOUNT
     str x30, [sp]
     str x0, [sp, lLength1]
@@ -57,7 +52,7 @@ ELSE:
     str x1, [sp, lLarger]
 
 END:
-    //epilog
+// Return lLarger in x0 and restore the return address and the stack
     ldr x0, [sp, lLarger]
     ldr x30, [sp]
     add sp, sp, LARGER_STACK_BYTECOUNT
@@ -93,17 +88,14 @@ END:
 
 .global BigInt_add
 
-/*--------------------------------------------------------------------*/
-/* BigInt_add
-/* Assign the sum of oAdden1 and oAdden2 to oSum. 
-/* Parameter: oAddend1 (first BigInt object), oAdden2 (second BigInt
-/* object), and oSum (BigInt object that holds result)
-/* Returns: True if the addition was completed successfully or False if
-/* overflow error occurs (meaning the results need more than MAX_DIGITS)
-/*--------------------------------------------------------------------*/
+/*Add the integers pointed to by oAddend1 and oAddend2. Store the
+result in the BigInt pointed to by oSum. All three pointers must not
+be NULL, and oSum must be different from both of the input objects.
+Return TRUE (1) if the result fits within the maximum amount of digits
+and FALSE (0) otherwise. */
 
 BigInt_add:
- // Prolog
+// Prolog. Allocate the stack frame. Save return address and parameters.
     sub sp, sp, BIGINTADD_STACK_BYTECOUNT
     str x30, [sp]
     str x0, [sp, oAddend1]
@@ -111,10 +103,11 @@ BigInt_add:
     str x2, [sp, oSum]
 
 // lSumLength = BigInt_larger(oAddend1->lLength, oAddend2->lLength);
-    ldr x0, [sp, oAddend1] 
+    ldr x0, [sp, oAddend1]
     ldr x0, [x0, lLength]
     ldr x1, [sp, oAddend2]
     ldr x1, [x1]
+// Process as many slots as the longer of oAddend1 and oAddend2 uses
     bl BigInt_larger
 
     str x0, [sp, lSumLength]
@@ -148,10 +141,12 @@ ADDITIONLOOP:
     cmp x0, x1
     bge LOOPEND
 
+// Begin this array position with the carry from the previous one
 // ulSum = ulCarry;
     ldr x0, [sp, ulCarry]
     str x0, [sp, ulSum]
 
+// Reset the outgoing carry for this array position
 // ulCarry = 0;
     str xzr, [sp, ulCarry]
 
@@ -164,6 +159,7 @@ ADDITIONLOOP:
     add x2, x2, x1
     str x2, [sp, ulSum]
 
+// Detect unsigned wraparound when adding the incoming carry
 // if (ulSum >= oAddend1->aulDigits[lIndex]) goto SECONDBIGINT;
     ldr x0, [sp, lIndex]
     ldr x1, [sp, oAddend1]
@@ -187,6 +183,7 @@ SECONDBIGINT:
     add x2, x2, x1
     str x2, [sp, ulSum]
 
+// Detect unsigned wraparound when adding the second operand
 // if (ulSum >= oAddend2->aulDigits[lIndex]) goto SUM;
     ldr x0, [sp, lIndex]
     ldr x1, [sp, oAddend2]
@@ -215,6 +212,7 @@ SUM:
     b ADDITIONLOOP
 
 LOOPEND:
+// A final carry requires one additional array element
 // if (ulCarry != 1) goto SETLENGTH;
     ldr x0, [sp, ulCarry]
     cmp x0, #1
@@ -222,17 +220,19 @@ LOOPEND:
 
 //if (lSumLength != MAX_DIGITS) goto CARRYOUT;
     ldr x0, [sp, lSumLength]
+// Report overflow there is no space remaining for the final carry
     cmp x0, MAX_DIGITS
     bne CARRYOUT
 
-//return epilog FALSE;
+// Epilog. Return FALSE and restore the return address and the stack
     mov x0, FALSE
     ldr x30, [sp]
     add sp, sp, BIGINTADD_STACK_BYTECOUNT
     ret
 
 CARRYOUT:
-    // oSum->aulDigits[lSumLength] = 1
+// Append the final carry as the new highest used digit
+// oSum->aulDigits[lSumLength] = 1
     ldr x0, [sp, lSumLength]
     ldr x1, [sp, oSum]
     add x1, x1, aulDigits
@@ -245,12 +245,13 @@ CARRYOUT:
     str x0, [sp, lSumLength]
 
 SETLENGTH:
-    //oSum->lLength = lSumLength;
+// Record how many array elements the result was
+//oSum->lLength = lSumLength;
     ldr x0, [sp, oSum]
     ldr x1, [sp, lSumLength]
     str x1, [x0, lLength]
 
-    //epilog
+// Epilog. Return TRUE and restore the return address and the stack
     mov x0, TRUE
     ldr x30, [sp]
     add sp, sp, BIGINTADD_STACK_BYTECOUNT

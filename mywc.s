@@ -34,31 +34,32 @@ iChar:
 .global main
 /*--------------------------------------------------------------------*/
 
-//Read characters until EOF and write the line, word, and
-//character counts to stdout.
+/* Read characters until EOF and write the line, word, and character 
+counts to stdout. A line is counted for each new line. A word is counted
+for a sequence of non whitespace characters. */
 
 main: 
-    //prolog
+    //prolog. Reserve stack space and save the caller's return address
     sub sp, sp, COUNT_STACK_BYTECOUNT
     str x30, [sp]
     
 COUNTLOOP:
     // iChar = getchar() 
-    bl  getchar // runs getchar puts value into x0
+    bl  getchar // return the character or EOF in w0
     adr x1, iChar // x1 gets the address of iChar
     str w0, [x1] // stores the value of w0 into iChar
     
-    // iChar == EOF
-    cmp w0, -1 //compare registers
+    // if (iChar == EOF) goto LASTIF;
+    cmp w0, -1 //compare the returned int with EOF (-1)
     beq LASTIF // if equal go to LASTIF
 
     // lCharCount++
     adr x1, lCharCount //address of lCharCount in x1
-    ldr x2, [x1] // loads the contents of x1 into x2
+    ldr x2, [x1] // loads lCharCount into x2
     add x2, x2, #1 // adds 1 to x2
     str x2, [x1] //stores x2 back into lCharCount
 
-    // !isspace(iChar)
+    // if (!isspace(iChar)) goto ELSE;
     adr x1, iChar
     ldr w0, [x1] // reload iChar into w0
     bl isspace
@@ -95,15 +96,15 @@ ELSE:
     str w2, [x1] //stores the contents of w2 into iInWord
 
 LASTLOOPIF:
-    // if (iChar != '\n') goto countLoop
+    // if (iChar != '\n') goto COUNTLOOP;
     adr x1, iChar // puts address of iChar in x1
     ldr w0, [x1] // puts value of iChar into w0
     cmp w0, #'\n' //compares value of iChar with \n
     bne COUNTLOOP
 
     // lLineCount++;
-    adr x1, lLineCount // address of lLineCOunt in x1
-    ldr x2, [x1] // loads the contents of lWordCount into x2
+    adr x1, lLineCount // address of lLineCount in x1
+    ldr x2, [x1] // loads lLineCount into x2
     add x2, x2, #1 // adds 1 to x2
     str x2, [x1]
     b COUNTLOOP

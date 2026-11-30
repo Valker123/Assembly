@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------------*/
-/* bigintadd.s                                                        */
+/* bigintaddopt.s                                                     */
 /* Author: Vincent Liu & Rashmiya Hasan                               */
 /*--------------------------------------------------------------------*/
 
@@ -16,10 +16,8 @@
 
 .equ LARGER_STACK_BYTECOUNT, 32
 
-// local variable stack offsets
+// stack offests for saved callee-saved registers
 .equ SAVED_X19, 8
-
-// Parameter stack offsets 
 .equ SAVED_X20, 16
 .equ SAVED_X21, 24
 
@@ -28,15 +26,11 @@ lLarger .req x19
 lLength1 .req x20
 lLength2 .req x21
 
-/*--------------------------------------------------------------------*/
-/* BigInt_larger:
-/* Return the larger of lLength1 and lLength2
-/* Parameters: lLength1 (first length) & lLength2 (second length)
-/* Returns the larger of the two lengths (in x0)
-/*--------------------------------------------------------------------*/
+/* Return the larger of lLength1 and lLength2 */
 
 BigInt_larger:
-    // Prolog
+// Prolog. Allocate the stack frame and save the return address as well
+// as the caller's original values of x19 through x21
     sub sp, sp, LARGER_STACK_BYTECOUNT
     str x30, [sp]
     str lLarger, [sp, SAVED_X19] //Save x19, use for lLarger
@@ -44,9 +38,6 @@ BigInt_larger:
     str lLength2, [sp, SAVED_X21] //Save x21, use for lLength2
     mov lLength1, x0 //save lLength1 in the lLength1 register
     mov lLength2, x1 //save lLength2 in the lLength2 register
-
-    //long lLength1
-    //long lLength2
 
     // if (lLength1 <= lLength2) goto ELSE;
     cmp lLength1, lLength2
@@ -61,12 +52,12 @@ ELSE:
     mov lLarger, lLength2
 
 END:
-    //epilog
+// Return lLarger in x0 and restore the return address and the stack
     mov x0, lLarger //prepare to return lLarger
     ldr x30, [sp] //restore x30
-    ldr lLarger, [sp, SAVED_X19] //Save x19, use for lLarger
-    ldr lLength1, [sp, SAVED_X20] //Save x20, use for lLength1
-    ldr lLength2, [sp, SAVED_X21] //Save x20, use for lLength2
+    ldr lLarger, [sp, SAVED_X19] //Restore x19
+    ldr lLength1, [sp, SAVED_X20] //Restore x20
+    ldr lLength2, [sp, SAVED_X21] //Restore x20
     add sp, sp, LARGER_STACK_BYTECOUNT
     ret
     
@@ -84,13 +75,11 @@ END:
 
 .equ BIGINTADD_STACK_BYTECOUNT, 64
 
-// local variable stack offsets
+// stack offsets for the callee saved registers
 .equ SAVED_X19, 8
 .equ SAVED_X20, 16
 .equ SAVED_X21, 24
 .equ SAVED_X22, 32
-
-// parameter variable stack offsets
 .equ SAVED_X23, 40
 .equ SAVED_X24, 48
 .equ SAVED_X25, 56
@@ -109,24 +98,26 @@ oSum .req x25
 
 .global BigInt_add
 
-/*--------------------------------------------------------------------*/
-/* BigInt_add
-/* Assign the sum of oAddend1 and oAddend2 to oSum. 
-/* Parameter: oAddend1 
-/*--------------------------------------------------------------------*/
+/* Add the integers pointed to by oAddend1 and oAddend2. Store the
+result in the BigInt pointed to by oSum. All three pointers must not
+be NULL, and oSum must be different from both of the input objects.
+Return TRUE (1) if the result fits within the maximum amount of digits
+and FALSE (0) otherwise. */
 
 BigInt_add:
- // Prolog
+// Prolog. Allocate the stack frame and save the return address as well
+// as the original caller's values of x19 through x25.
     sub sp, sp, BIGINTADD_STACK_BYTECOUNT
     str x30, [sp]
     str ulCarry, [sp, SAVED_X19] //Save x19, use for ulCarry
     str ulSum, [sp, SAVED_X20] //Save x20, use for ulSum
     str lIndex, [sp, SAVED_X21] //Save x21, use for lIndex
-    str lSumLength, [sp, SAVED_X22] //Save x21, use for lSumLength
-    str oAddend1, [sp, SAVED_X23] //Save x20, use for oAddend1
-    str oAddend2, [sp, SAVED_X24] //Save x21, use for oAddend2
-    str oSum, [sp, SAVED_X25] //Save x21, use for oSum
-    
+    str lSumLength, [sp, SAVED_X22] //Save x22, use for lSumLength
+    str oAddend1, [sp, SAVED_X23] //Save x23, use for oAddend1
+    str oAddend2, [sp, SAVED_X24] //Save x24, use for oAddend2
+    str oSum, [sp, SAVED_X25] //Save x25, use for oSum
+
+//copy the parameters into callee-saved registers
     mov oAddend1, x0 //save oAddend1 in the oAddend1 register
     mov oAddend2, x1 //save oAddend2 in the oAddend2 register
     mov oSum, x2 // save oSum in the oSum register
@@ -136,6 +127,7 @@ BigInt_add:
     ldr x0, [x0, lLength]
     mov x1, oAddend2
     ldr x1, [x1, lLength]
+// Process as many slots as the longer of oAddend1 and oAddend2 uses
     bl BigInt_larger
 
     mov lSumLength, x0
@@ -167,9 +159,11 @@ ADDITIONLOOP:
     cmp lIndex, lSumLength
     bge LOOPEND
 
+// Begin this array position with the carry from the previous one
 // ulSum = ulCarry;
     mov ulSum, ulCarry
 
+// Reset the outgoing carry for this array position
 // ulCarry = 0;
     mov ulCarry, xzr
 
@@ -178,6 +172,7 @@ ADDITIONLOOP:
     ldr x1, [x1, lIndex, lsl 3]
     add ulSum, ulSum, x1
 
+// Detect unsigned wraparound when adding the incoming carry
 // if (ulSum >= oAddend1->aulDigits[lIndex]) goto SECONDBIGINT;
     cmp ulSum, x1
     bhs SECONDBIGINT
@@ -191,6 +186,7 @@ SECONDBIGINT:
     ldr x1, [x1, lIndex, lsl 3]
     add ulSum, ulSum, x1
 
+// Detect unsigned wraparound when adding the second operand
 // if (ulSum >= oAddend2->aulDigits[lIndex]) goto SUM;
     cmp ulSum, x1
     bhs SUM
@@ -208,6 +204,7 @@ SUM:
     b ADDITIONLOOP
 
 LOOPEND:
+// A final carry requires one additional array element
 // if (ulCarry != 1) goto SETLENGTH;
     cmp ulCarry, #1
     bne SETLENGTH
@@ -216,42 +213,46 @@ LOOPEND:
     cmp lSumLength, MAX_DIGITS
     bne CARRYOUT
 
-//return epilog FALSE;
+// Epilog. Return False, restore the caller's registers, and release the
+// stack frame
     mov x0, FALSE
     ldr x30, [sp]
-    ldr ulCarry, [sp, SAVED_X19] //restore x19, use for ulCarry
-    ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
-    ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
-    ldr lSumLength, [sp, SAVED_X22] //restore x22, use for lSumLength
-    ldr oAddend1, [sp, SAVED_X23] //restore x23, use for oAddend1
-    ldr oAddend2, [sp, SAVED_X24] //restore x24, use for oAddend2
-    ldr oSum, [sp, SAVED_X25] //restore x25, use for oSum
+    ldr ulCarry, [sp, SAVED_X19] //restore x19
+    ldr ulSum, [sp, SAVED_X20] //restore x20
+    ldr lIndex, [sp, SAVED_X21] //restore x21
+    ldr lSumLength, [sp, SAVED_X22] //restore x22
+    ldr oAddend1, [sp, SAVED_X23] //restore x23
+    ldr oAddend2, [sp, SAVED_X24] //restore x24
+    ldr oSum, [sp, SAVED_X25] //restore x25
     add sp, sp, BIGINTADD_STACK_BYTECOUNT
     ret
 
 CARRYOUT:
-    // oSum->aulDigits[lSumLength] = 1
+// Append the final carry as the new highest used digit
+// oSum->aulDigits[lSumLength] = 1
     add x1, oSum, aulDigits
     mov x2, #1
     str x2, [x1, lSumLength, lsl 3]
 
-    //lSumLength++;
+//lSumLength++;
     add lSumLength, lSumLength, #1
 
 SETLENGTH:
-    //oSum->lLength = lSumLength;
+// Record how many array elements the result uses
+//oSum->lLength = lSumLength;
     str lSumLength, [oSum, lLength]
 
-    //epilog
+// Epilog. Return True, restore the caller's registers, and release the
+// stack frame
     mov x0, TRUE
     ldr x30, [sp]
-    ldr ulCarry, [sp, SAVED_X19] //restore x19, use for ulCarry
-    ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
-    ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
-    ldr lSumLength, [sp, SAVED_X22] //restor x22, use for lSumLength
-    ldr oAddend1, [sp, SAVED_X23] //restor x23, use for oAddend1
-    ldr oAddend2, [sp, SAVED_X24] //restore x24, use for oAddend2
-    ldr oSum, [sp, SAVED_X25] //restore x25, use for oSum
+    ldr ulCarry, [sp, SAVED_X19] //restore x19
+    ldr ulSum, [sp, SAVED_X20] //restore x20
+    ldr lIndex, [sp, SAVED_X21] //restore x21
+    ldr lSumLength, [sp, SAVED_X22] //restor x22
+    ldr oAddend1, [sp, SAVED_X23] //restor x23
+    ldr oAddend2, [sp, SAVED_X24] //restore x24
+    ldr oSum, [sp, SAVED_X25] //restore x25
     add sp, sp, BIGINTADD_STACK_BYTECOUNT
     ret
 

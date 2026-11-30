@@ -17,7 +17,11 @@ information given in the "Policies" web page (also available on armlab
 in the file ~cos217/AuthorizedSourcesList ) to this section of the
 readme file, and edit it as appropriate.
 
-
+COS 217 lecture materials.
+COS 217 precept materials.
+COS 217 website.
+COS 217 textbooks.
+COS 217 staff and/or current students on Ed.
 
 ------------------------------------------------------------------------
 Student 2: What authorized sources of information did you use to
@@ -26,7 +30,12 @@ information given in the "Policies" web page (also available on armlab
 in the file ~cos217/AuthorizedSourcesList ) to this section of the
 readme file, and edit it as appropriate.
 
-
+COS 217 lecture materials.
+COS 217 precept materials.
+COS 217 website.
+COS 217 textbooks.
+The man pages on the armlab cluster.
+COS 217 staff and/or current students on Ed.
 
 ------------------------------------------------------------------------
 Student 1: What unauthorized sources of information did you use to
@@ -88,13 +97,18 @@ We did not use AI.
 Student 1: What is your assessment of the assignment? Was it helpful?
 Was it fun?
 
-
+This assignment was enjoyable. I comparison to last assignmnet I have
+realized that I like writing code a lot more than trying to understand
+someone else's code. I found it pretty satisfying translating c into
+assembly code. This assignment was pretty helpful in terms of helping
+me learn assembly notation and how the registers/stack worked. 
 
 ------------------------------------------------------------------------
 Student 2: What is your assessment of the assignment? Was it helpful?
 Was it fun?
 
-
+I learned a lot from this assignment. It was helpful in that I was able
+to learn about assembly. 
 
 ------------------------------------------------------------------------
 (optional) What information can you provide about your submission that
@@ -186,8 +200,4 @@ Part 2e:  5.431905 seconds
 
 Part 2f:  1.008645 seconds
 
-
 ------------------------------------------------------------------------
-
-hours: 3+6+3
-
