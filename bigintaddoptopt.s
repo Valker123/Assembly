@@ -22,19 +22,17 @@
 .equ lLength, 0
 .equ aulDigits, 8
 
-.equ BIGINTADD_STACK_BYTECOUNT, 64
+.equ BIGINTADD_STACK_BYTECOUNT, 48
 
 // local variable stack offsets
 .equ SAVED_X19, 8
 .equ SAVED_X20, 16
 .equ SAVED_X21, 24
 .equ SAVED_X22, 32
-.equ SAVED_X23, 40
 
 // parameter variable stack offsets
 .equ SAVED_X23, 40
 .equ SAVED_X24, 48
-.equ SAVED_X25, 56
 
 // max digits
 .equ MAX_DIGITS, 32768
@@ -59,12 +57,12 @@ BigInt_add:
  // Prolog
     sub sp, sp, BIGINTADD_STACK_BYTECOUNT
     str x30, [sp]
-    str ulSum, [sp, SAVED_X20] //Save x20, use for ulSum
-    str lIndex, [sp, SAVED_X21] //Save x21, use for lIndex
-    str lSumLength, [sp, SAVED_X22] //Save x21, use for lSumLength
-    str oAddend1, [sp, SAVED_X23] //Save x20, use for oAddend1
-    str oAddend2, [sp, SAVED_X24] //Save x21, use for oAddend2
-    str oSum, [sp, SAVED_X25] //Save x21, use for oSum
+    str ulSum, [sp, SAVED_X19] //Save x19, use for ulSum
+    str lIndex, [sp, SAVED_X20] //Save x20, use for lIndex
+    str lSumLength, [sp, SAVED_X21] //Save x21, use for lSumLength
+    str oAddend1, [sp, SAVED_X22] //Save x22, use for oAddend1
+    str oAddend2, [sp, SAVED_X23] //Save x23, use for oAddend2
+    str oSum, [sp, SAVED_X24] //Save x24, use for oSum
     
     mov oAddend1, x0 //save oAddend1 in the oAddend1 register
     mov oAddend2, x1 //save oAddend2 in the oAddend2 register
@@ -144,12 +142,12 @@ LOOPEND:
 //return epilog FALSE;
     mov x0, FALSE
     ldr x30, [sp]
-    ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
-    ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
-    ldr lSumLength, [sp, SAVED_X22] //restore x22, use for lSumLength
-    ldr oAddend1, [sp, SAVED_X23] //restore x23, use for oAddend1
-    ldr oAddend2, [sp, SAVED_X24] //restore x24, use for oAddend2
-    ldr oSum, [sp, SAVED_X25] //restore x25, use for oSum
+    ldr ulSum, [sp, SAVED_X19] //restore x19, use for ulSum
+    ldr lIndex, [sp, SAVED_X20] //restore x20, use for lIndex
+    ldr lSumLength, [sp, SAVED_X21] //restore x21, use for lSumLength
+    ldr oAddend1, [sp, SAVED_X22] //restore x22, use for oAddend1
+    ldr oAddend2, [sp, SAVED_X23] //restore x23, use for oAddend2
+    ldr oSum, [sp, SAVED_X24] //restore x24, use for oSum
     add sp, sp, BIGINTADD_STACK_BYTECOUNT
     ret
 
@@ -169,12 +167,12 @@ SETLENGTH:
     //epilog
     mov x0, TRUE
     ldr x30, [sp]
-    ldr ulSum, [sp, SAVED_X20] //restore x20, use for ulSum
-    ldr lIndex, [sp, SAVED_X21] //restore x21, use for lIndex
-    ldr lSumLength, [sp, SAVED_X22] //restore x22, use for lSumLength
-    ldr oAddend1, [sp, SAVED_X23] //restor x23, use for oAddend1
-    ldr oAddend2, [sp, SAVED_X24] //restore x24, use for oAddend2
-    ldr oSum, [sp, SAVED_X25] //restore x25, use for oSum
+    ldr ulSum, [sp, SAVED_X19] //restore x19, use for ulSum
+    ldr lIndex, [sp, SAVED_X20] //restore x20, use for lIndex
+    ldr lSumLength, [sp, SAVED_X21] //restore x21, use for lSumLength
+    ldr oAddend1, [sp, SAVED_X22] //restore x22, use for oAddend1
+    ldr oAddend2, [sp, SAVED_X23] //restore x23, use for oAddend2
+    ldr oSum, [sp, SAVED_X24] //restore x24, use for oSum
     add sp, sp, BIGINTADD_STACK_BYTECOUNT
     ret
 

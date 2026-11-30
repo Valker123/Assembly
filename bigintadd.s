@@ -111,7 +111,7 @@ BigInt_add:
     str x2, [sp, oSum]
 
 // lSumLength = BigInt_larger(oAddend1->lLength, oAddend2->lLength);
-    ldr x0, [sp, oAddend1] //loads lLength in x2
+    ldr x0, [sp, oAddend1] 
     ldr x0, [x0, lLength]
     ldr x1, [sp, oAddend2]
     ldr x1, [x1]
