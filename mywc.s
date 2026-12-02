@@ -29,14 +29,20 @@ iChar:
 /*--------------------------------------------------------------------*/
 .section .text
 
+//enumerated constants
+.equ TRUE, 1
+.equ FALSE, 0
+.equ EOF, -1
+
 .equ COUNT_STACK_BYTECOUNT, 16
 
 .global main
 /*--------------------------------------------------------------------*/
 
-/* Read characters until EOF and write the line, word, and character 
-counts to stdout. A line is counted for each new line. A word is counted
-for a sequence of non whitespace characters. */
+
+/* Write to stdout counts of how many lines, words, and characters
+   are in stdin. A word is a sequence of non-whitespace characters.
+   Whitespace is defined by the isspace() function. Return 0. */
 
 main: 
     //prolog. Reserve stack space and save the caller's return address
@@ -50,7 +56,7 @@ COUNTLOOP:
     str w0, [x1] // stores the value of w0 into iChar
     
     // if (iChar == EOF) goto LASTIF;
-    cmp w0, -1 //compare the returned int with EOF (-1)
+    cmp w0, EOF //compare the returned int with EOF (-1)
     beq LASTIF // if equal go to LASTIF
 
     // lCharCount++
@@ -92,7 +98,7 @@ ELSE:
     beq LASTLOOPIF
 
     // iInWord = TRUE
-    mov w2, #1 //stores TRUE (1) into w2
+    mov w2, TRUE //stores TRUE (1) into w2
     str w2, [x1] //stores the contents of w2 into iInWord
 
 LASTLOOPIF:
@@ -113,7 +119,7 @@ LASTIF:
     // if (!iInWord) goto END
     adr x1, iInWord // puts address of iInWord in x1
     ldr w2, [x1] // puts value of iInWord into w2
-    cmp w2, #0 //compares value of iInWord with FALSE (0)
+    cmp w2, FALSE //compares value of iInWord with FALSE (0)
     beq END
 
     // lWordCount++

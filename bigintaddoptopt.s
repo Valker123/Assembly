@@ -18,22 +18,22 @@
 .equ TRUE, 1
 .equ FALSE, 0
 
-//structured filed offsets
+//structured field offsets
 .equ lLength, 0
 .equ aulDigits, 8
-.equ sizeOf_long, 8
 
 .equ BIGINTADD_STACK_BYTECOUNT, 64
 
-// local variable stack offsets
-.equ SAVED_X19, 16
-.equ SAVED_X20, 24
-.equ SAVED_X21, 32
-.equ SAVED_X22, 40
+// stack offsets for saved callee registers
+.equ SAVED_X19, 8
+.equ SAVED_X20, 16
+.equ SAVED_X21, 24
+.equ SAVED_X22, 32
+.equ SAVED_X23, 40
+.equ SAVED_X24, 48
 
-// parameter variable stack offsets
-.equ SAVED_X23, 48
-.equ SAVED_X24, 56
+//size of unsigned long
+.equ SIZEOF_ULONG, 8
 
 // max digits
 .equ MAX_DIGITS, 32768
@@ -76,8 +76,8 @@ BigInt_add:
     mov x1, oAddend2
     ldr x1, [x1, lLength]
 
-// Inlined BigInt_larger. Determne the larger input length directly,
-// which aoids a function call to BigInt_larger
+// Inlined BigInt_larger. Determine the larger input length directly,
+// which avoids a function call to BigInt_larger
 // if (lLength1 <= lLength2) goto ELSE;
     cmp x0, x1
     ble ELSE
@@ -97,7 +97,7 @@ END:
     mov x0, oSum
     add x0, x0, aulDigits
     mov x1, #0
-    mov x3, sizeOf_long
+    mov x3, SIZEOF_ULONG
     mov x4, MAX_DIGITS
     mul x2, x3, x4
     bl memset

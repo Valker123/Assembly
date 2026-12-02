@@ -32,9 +32,6 @@ BigInt_larger:
     str x0, [sp, lLength1]
     str x1, [sp, lLength2]
 
-    //long lLength1
-    //long lLength2
-
     // if (lLength1 <= lLength2) goto ELSE;
     ldr x0, [sp, lLength1]
     ldr x1, [sp, lLength2]
@@ -66,10 +63,9 @@ END:
 .equ TRUE, 1
 .equ FALSE, 0
 
-//structured filed offsets
+//structured field offsets
 .equ lLength, 0
 .equ aulDigits, 8
-.equ sizeOf_long, 8
 
 .equ BIGINTADD_STACK_BYTECOUNT, 64
 
@@ -83,6 +79,9 @@ END:
 .equ oAddend1, 40
 .equ oAddend2, 48
 .equ oSum, 56
+
+//size of unsigned long
+.equ SIZEOF_ULONG, 8
 
 // max digits
 .equ MAX_DIGITS, 32768
@@ -104,11 +103,11 @@ BigInt_add:
     str x2, [sp, oSum]
 
 // lSumLength = BigInt_larger(oAddend1->lLength, oAddend2->lLength);
+// Process as many slots as the longer of oAddend1 and oAddend2 uses
     ldr x0, [sp, oAddend1]
     ldr x0, [x0, lLength]
     ldr x1, [sp, oAddend2]
     ldr x1, [x1]
-// Process as many slots as the longer of oAddend1 and oAddend2 uses
     bl BigInt_larger
 
     str x0, [sp, lSumLength]
@@ -124,7 +123,7 @@ BigInt_add:
     ldr x0, [sp, oSum]
     add x0, x0, aulDigits
     mov x1, #0
-    mov x3, sizeOf_long
+    mov x3, SIZEOF_ULONG
     mov x4, MAX_DIGITS
     mul x2, x3, x4
     bl memset

@@ -16,7 +16,7 @@
 
 .equ LARGER_STACK_BYTECOUNT, 32
 
-// stack offests for saved callee-saved registers
+// stack offsets for saved callee-saved registers
 .equ SAVED_X19, 8
 .equ SAVED_X20, 16
 .equ SAVED_X21, 24
@@ -57,7 +57,7 @@ END:
     ldr x30, [sp] //restore x30
     ldr lLarger, [sp, SAVED_X19] //Restore x19
     ldr lLength1, [sp, SAVED_X20] //Restore x20
-    ldr lLength2, [sp, SAVED_X21] //Restore x20
+    ldr lLength2, [sp, SAVED_X21] //Restore x21
     add sp, sp, LARGER_STACK_BYTECOUNT
     ret
     
@@ -69,10 +69,9 @@ END:
 .equ TRUE, 1
 .equ FALSE, 0
 
-//structured filed offsets
+//structured field offsets
 .equ lLength, 0
 .equ aulDigits, 8
-.equ sizeOf_long, 8
 
 .equ BIGINTADD_STACK_BYTECOUNT, 64
 
@@ -87,6 +86,9 @@ END:
 
 // max digits
 .equ MAX_DIGITS, 32768
+
+//size of unsigned long
+.equ SIZEOF_ULONG, 8
 
 //register names
 ulCarry .req x19
@@ -124,11 +126,11 @@ BigInt_add:
     mov oSum, x2 // save oSum in the oSum register
 
 // lSumLength = BigInt_larger(oAddend1->lLength, oAddend2->lLength);
+// Process as many slots as the longer of oAddend1 and oAddend2 uses
     mov x0, oAddend1
     ldr x0, [x0, lLength]
     mov x1, oAddend2
     ldr x1, [x1, lLength]
-// Process as many slots as the longer of oAddend1 and oAddend2 uses
     bl BigInt_larger
 
     mov lSumLength, x0
@@ -144,7 +146,7 @@ BigInt_add:
     mov x0, oSum
     add x0, x0, aulDigits
     mov x1, #0
-    mov x3, sizeOf_long
+    mov x3, SIZEOF_ULONG
     mov x4, MAX_DIGITS
     mul x2, x3, x4
     bl memset
@@ -250,7 +252,7 @@ SETLENGTH:
     ldr ulCarry, [sp, SAVED_X19] //restore x19
     ldr ulSum, [sp, SAVED_X20] //restore x20
     ldr lIndex, [sp, SAVED_X21] //restore x21
-    ldr lSumLength, [sp, SAVED_X22] //restor x22
+    ldr lSumLength, [sp, SAVED_X22] //restore x22
     ldr oAddend1, [sp, SAVED_X23] //restor x23
     ldr oAddend2, [sp, SAVED_X24] //restore x24
     ldr oSum, [sp, SAVED_X25] //restore x25
